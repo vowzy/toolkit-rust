@@ -1,0 +1,43 @@
+[package]
+name = "toolkit-sdk"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.74"
+description = "Reference Rust client SDK for the Toolkit self-hosted auth & licensing platform"
+license = "MIT"
+
+[dependencies]
+# --- HTTP + JSON ---
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# --- ECDH handshake (X25519) ---
+x25519-dalek = { version = "2.0", features = ["getrandom", "static_secrets"] }
+
+# --- PASETO v4.public verification (Ed25519 under the hood) ---
+# Pure-Rust, audited PASETO implementation. We only ever VERIFY (public) tokens.
+# `serde` enables Claims (de)serialization so we can expose decoded claims as JSON.
+pasetors = { version = "0.7", features = ["v4", "std", "serde"] }
+
+# --- KDF / MAC / hashing ---
+hkdf = "0.12"
+hmac = "0.12"
+sha2 = "0.10"
+
+# --- AEAD payload encryption ---
+aes-gcm = { version = "0.10", features = ["aes"] }
+
+# --- Encodings + randomness + time + errors ---
+base64 = "0.22"
+hex = "0.4"
+rand = "0.8"
+getrandom = "0.2"
+thiserror = "1.0"
+
+[target.'cfg(windows)'.dependencies]
+# Stable per-machine HWID source on Windows (MachineGuid lives in the registry).
+winreg = "0.52"
+
+[dev-dependencies]
+# Used only by the doctest / example wiring.
